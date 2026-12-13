@@ -166,7 +166,7 @@ footer{color:var(--muted);text-align:right;font-size:.85rem;padding-top:4px}
 .setv{text-align:center;font-weight:800;font-size:1.25rem;margin:8px 0;color:#ffd36b;min-height:1.5em}
 .frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .15em}.frc span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes neon{0%,100%{opacity:.45}50%{opacity:1}}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6%)}}@keyframes pend{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}@keyframes gondel{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(var(--y)) rotate(var(--r))}}@keyframes radsway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
-</style>
+.qfig{background:#FFF8EC;border-radius:12px;padding:8px 10px;margin:10px auto 0;width:fit-content;max-width:100%;color:#111}.qfig svg{max-width:100%;height:auto}</style>
 </head>
 <body>
 <div class="wrap">
@@ -475,7 +475,7 @@ function station(id){const st=S.st[id],info=ST[id];
  const head=`<div class="meta"><span class="label">${info.name} – Aufgabe ${st.i+1} von ${PER}</span><div class="sub">${st.ts.map((x,j)=>`<i class="${j<st.i?"ok":j===st.i?"on":""}">${j<st.i?"✓":j+1}</i>`).join("")}</div></div><h2 id="ptitle">${info.title}</h2>${st.i===0?`<p>${info.intro}</p>`:""}`;
  if(t.dim==="C"||t.dim==="S")return stationSel(id,t,head);
  const ub=t.dim==="N"?"":`<button class="ubtn empty" id="ub" type="button" aria-label="Einheit wählen">Einheit <span class="ar">▸</span></button>`;
- showPanel(head+`<div class="card"><p class="q">${t.q}</p>${t.fig||""}</div><div class="answer"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Antwort">${ub}<button class="btn" id="check">Prüfen</button>${t.dim==="N"?"":`<span class="uhint">Tippe auf den Einheiten-Knopf, bis die richtige Einheit erscheint.</span>`}</div><div id="fb" aria-live="polite"></div>`,"#ans");
+ showPanel(head+`<div class="card"><p class="q">${t.q}</p>${t.fig?`<div class="qfig">${t.fig}</div>`:""}</div><div class="answer"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Antwort">${ub}<button class="btn" id="check">Prüfen</button>${t.dim==="N"?"":`<span class="uhint">Tippe auf den Einheiten-Knopf, bis die richtige Einheit erscheint.</span>`}</div><div id="fb" aria-live="polite"></div>`,"#ans");
  let ui=-1;const btn=$("#ub");
  if(btn)btn.addEventListener("click",()=>{if(btn.classList.contains("right"))return;ui=(ui+1)%ULIST.length;btn.classList.remove("empty");btn.innerHTML=`${ULIST[ui]} <span class="ar">▸</span>`});
  bind(t,()=>ui<0?null:ULIST[ui],()=>success(id))}
@@ -485,7 +485,7 @@ const _unused_sets=a=>a.length?"{"+a.join("; ")+"}":"{ }";
 function stationSel(id,t,head){const isC=t.dim==="C";
  const body=isC?`<div class="opts">${t.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${o}</button>`).join("")}</div>`
   :`<p class="selhint">${t.hint||"Tippt alle passenden Ergebnisse an. Nochmal tippen nimmt sie wieder weg."}</p><div class="chips ${/^Ω/.test(t.pre||"")?"om":/^(Ā|B̄)/.test(t.pre||"")?"ab":""}${t.grid?" grid":""}" ${t.grid?`style="grid-template-columns:repeat(${t.grid},auto)"`:""}>${t.pool.map((o,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</div><div class="setv" id="setv"></div><div class="row" style="justify-content:center"><button class="btn" id="check">Prüfen</button></div>`;
- showPanel(head+`<div class="card"><p class="q">${t.q}</p>${t.fig||""}</div>${body}<div id="fb" aria-live="polite"></div>`,isC?".opt":".chip");
+ showPanel(head+`<div class="card"><p class="q">${t.q}</p>${t.fig?`<div class="qfig">${t.fig}</div>`:""}</div>${body}<div id="fb" aria-live="polite"></div>`,isC?".opt":".chip");
  const done=()=>{beep(true);panel.querySelectorAll(".opt,.chip,#check").forEach(b=>b.disabled=true);success(id)};
  if(isC){panel.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const i=+b.dataset.i;
    if(i===t.ans){b.classList.add("right");done()}else{b.classList.add("wrongo");setTimeout(()=>b.classList.remove("wrongo"),900);wrong(t,"Das passt nicht.")}}));return}
